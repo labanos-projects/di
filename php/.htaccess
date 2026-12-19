@@ -1,10 +1,20 @@
 Options -Indexes
 
+# one.com. In the container (docker/Dockerfile defines DI_CONTAINER) PHP runs as an Apache module: "always" there would
+# be sent IN ADDITION to the endpoints' own CORS headers ("*, *"), which browsers reject — so the container uses plain
+# "set", which replaces them (same three values for every endpoint, as on one.com).
+<IfDefine !DI_CONTAINER>
 <IfModule mod_headers.c>
     Header always set Access-Control-Allow-Origin "*"
     Header always set Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
     Header always set Access-Control-Allow-Headers "Content-Type, Authorization"
 </IfModule>
+</IfDefine>
+<IfDefine DI_CONTAINER>
+    Header set Access-Control-Allow-Origin "*"
+    Header set Access-Control-Allow-Methods "GET, POST, PUT, DELETE, OPTIONS"
+    Header set Access-Control-Allow-Headers "Content-Type, Authorization"
+</IfDefine>
 
 # Make sure the Authorization header reaches PHP (some CGI/FastCGI setups strip it)
 <IfModule mod_setenvif.c>
