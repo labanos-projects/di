@@ -1,5 +1,5 @@
 // ─── Constants ───────────────────────────────────────────────────────────────
-const API       = 'https://labanos.dk/di';
+const API       = 'https://di-prod-nqmkadep6q-ew.a.run.app/di';
 // The tournament year shown in the first tab (rounds, standings). Set explicitly
 // rather than from the calendar, so the site can switch to next year's event as
 // soon as its roster is ready. Bump this when the next tournament is set up.

@@ -9,7 +9,14 @@ that talk to a shared MySQL database.
 - **Backend:** PHP under `php/`. Each endpoint is a self-contained `*.php` file that `require_once`s `db_connect.php`, returns JSON, and sets permissive CORS.
 - **Database:** MySQL on `labanos.dk`. Shared instance with `fitness_buddy` and `investtracker` (one schema, all tables together). See "Database" below.
 - **Default branch:** `main`.
-- **Deploy:** static files served from GitHub Pages. PHP is served from one.com's web root `/customers/2/3/7/cib30a83y/webroots/www/di` (= `labanos.dk/di`). `.github/workflows/deploy-php.yml` uploads every file in its `DEPLOY_FILES` list there over SFTP on pushes to `main` that touch `php/` — **add new endpoints to that list**. `db_connect.php` (real DB credentials) is never deployed; it's managed by hand on the server. Each deploy first reports which live files differ from the repo (run annotations) and backs up the live versions to `~/di-backups/<timestamp>/`. (Before 2026-10-23 the workflow uploaded to the SFTP user's home, which is not served.)
+- **API on Google Cloud (since 2026-12-19):** one.com's bot wall blocks calls from other sites, so the live API is Cloud Run
+  `di-prod` at `https://di-prod-nqmkadep6q-ew.a.run.app/di/` (frontend: `API` in constants.js, admin.html, shop-admin.html,
+  accounts.html). `.github/workflows/cloud-run.yml`: push to `main` touching `php/` or `docker/` → `di-staging`, then `di-prod`
+  (only if staging's smoke test passed). Container = `docker/Dockerfile` (files under `/di/`), `db_connect.php` filled from env at
+  start (`docker/render-config.php`), DB = Cloud SQL `labanos-mysql` database `di_<env>` over the unix socket. Platform:
+  `labanos-projects/labanos-platform`. `sync.yml` (manual) copied one.com's tables in — run against prod it **overwrites live data**.
+  The one.com deploy below is legacy (no longer used by the site).
+- **Deploy (legacy, one.com):** static files served from GitHub Pages. PHP is served from one.com's web root `/customers/2/3/7/cib30a83y/webroots/www/di` (= `labanos.dk/di`). `.github/workflows/deploy-php.yml` uploads every file in its `DEPLOY_FILES` list there over SFTP on pushes to `main` that touch `php/` — **add new endpoints to that list**. `db_connect.php` (real DB credentials) is never deployed; it's managed by hand on the server. Each deploy first reports which live files differ from the repo (run annotations) and backs up the live versions to `~/di-backups/<timestamp>/`. (Before 2026-10-23 the workflow uploaded to the SFTP user's home, which is not served.)
 
 ## File layout
 - `index.html`, `admin.html` — entry points
