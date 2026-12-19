@@ -7,7 +7,7 @@ that talk to a shared MySQL database.
 ## Stack
 - **Frontend:** plain HTML/JS at the repo root. No build step. Entry pages: `index.html` (public site) and `admin.html` (admin console, large monolith).
 - **Backend:** PHP under `php/`. Each endpoint is a self-contained `*.php` file that `require_once`s `db_connect.php`, returns JSON, and sets permissive CORS.
-- **Database:** MySQL on `labanos.dk`. Shared instance with `fitness_buddy` and `investtracker` (one schema, all tables together). See "Database" below.
+- **Database:** Cloud SQL MySQL 8.4, database `di_prod` (own database since 2026-12-19; the old one.com schema shared with investtracker/fitness_buddy is frozen). See "Database" below.
 - **Default branch:** `main`.
 - **API on Google Cloud (since 2026-12-19):** one.com's bot wall blocks calls from other sites, so the live API is Cloud Run
   `di-prod` at `https://di-prod-nqmkadep6q-ew.a.run.app/di/` (frontend: `API` in constants.js, admin.html, shop-admin.html,
@@ -16,7 +16,7 @@ that talk to a shared MySQL database.
   start (`docker/render-config.php`), DB = Cloud SQL `labanos-mysql` database `di_<env>` over the unix socket. Platform:
   `labanos-projects/labanos-platform`. `sync.yml` (manual) copied one.com's tables in — run against prod it **overwrites live data**.
   The one.com deploy below is legacy (no longer used by the site).
-- **Deploy (legacy, one.com):** static files served from GitHub Pages. PHP is served from one.com's web root `/customers/2/3/7/cib30a83y/webroots/www/di` (= `labanos.dk/di`). `.github/workflows/deploy-php.yml` uploads every file in its `DEPLOY_FILES` list there over SFTP on pushes to `main` that touch `php/` — **add new endpoints to that list**. `db_connect.php` (real DB credentials) is never deployed; it's managed by hand on the server. Each deploy first reports which live files differ from the repo (run annotations) and backs up the live versions to `~/di-backups/<timestamp>/`. (Before 2026-10-23 the workflow uploaded to the SFTP user's home, which is not served.)
+- **Deploy (legacy, one.com — manual runs only now):** static files served from GitHub Pages. PHP was served from one.com's web root `/customers/2/3/7/cib30a83y/webroots/www/di` (= `labanos.dk/di`). `.github/workflows/deploy-php.yml` uploads every file in its `DEPLOY_FILES` list there over SFTP on pushes to `main` that touch `php/` — **add new endpoints to that list**. `db_connect.php` (real DB credentials) is never deployed; it's managed by hand on the server. Each deploy first reports which live files differ from the repo (run annotations) and backs up the live versions to `~/di-backups/<timestamp>/`. (Before 2026-10-23 the workflow uploaded to the SFTP user's home, which is not served.)
 
 ## File layout
 - `index.html`, `admin.html` — entry points
@@ -55,8 +55,8 @@ Schema lives in `php/db_migrate.php` (idempotent — re-runs are safe).
 - Don't touch `migrate/` files casually; they were one-off importers.
 
 ## Database — how I (Claude) work with it
-- The DB is shared across all three projects on labanos.dk MySQL. Credentials live only in the hand-managed `php/db_connect.php` on the server (the repo copy has `%%PLACEHOLDERS%%`). **Never commit real credentials to this repo.**
-- For my own ad-hoc access I use a **dedicated MySQL user**, separate from the app user. Connection details are in the user-level global instructions, not in this repo.
+- Live data: Cloud SQL `di_prod`. The app's password comes from Secret Manager at runtime (the repo copy of `db_connect.php` has `%%PLACEHOLDERS%%`). **Never commit real credentials to this repo.**
+- For my own ad-hoc access I use the platform's `claude-sql` service (`https://claude-sql-nqmkadep6q-ew.a.run.app/`, body `{"db": "di_prod", "sql": …}`, its own MySQL user `claude`; token in Secret Manager `claude-sql-token`). The old one.com database is frozen.
 - **Safety rule (I follow this every session):**
   - `SELECT` queries — I run them freely.
   - `INSERT` / `UPDATE` / `DELETE` — I first show you the matching rows (`SELECT … WHERE …` preview) and the exact write statement, and wait for your explicit "yes" in chat before executing.
