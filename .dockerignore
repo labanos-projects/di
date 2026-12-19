@@ -1,0 +1,6 @@
+.git
+.github
+migrate
+*.js
+*.html
+*.jpeg
