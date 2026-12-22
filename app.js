@@ -25,6 +25,7 @@ function routeFromHash() {
 function App() {
   const [tab, setTab]     = React.useState('thisyear');
   const [route, setRoute] = React.useState(routeFromHash);
+  const [fresh, setFresh] = React.useState(0);   // bump to load the open tab again
   const session           = useSession();
 
   function go(hash) {
@@ -50,6 +51,14 @@ function App() {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
+  // Phone app back in the foreground: fetch the scores again. Only the tabs (route === null) are
+  // keyed on this, so a half-filled form or shop order is never thrown away.
+  React.useEffect(() => {
+    const onRefresh = () => setFresh(n => n + 1);
+    window.addEventListener('di-refresh', onRefresh);
+    return () => window.removeEventListener('di-refresh', onRefresh);
+  }, []);
+
   // Custom navigate events fired by child views (leaderboard, etc.)
   React.useEffect(() => {
     function onNav(e) {
@@ -69,9 +78,9 @@ function App() {
   }, [route, session]);
 
   let body;
-  if (!route)                       body = tab === 'thisyear'    ? <ThisYearView />
-                                         : tab === 'leaderboard' ? <LeaderboardView />
-                                         : tab === 'history'     ? <HistoryView />
+  if (!route)                       body = tab === 'thisyear'    ? <ThisYearView key={fresh} />
+                                         : tab === 'leaderboard' ? <LeaderboardView key={fresh} />
+                                         : tab === 'history'     ? <HistoryView key={fresh} />
                                          : null;
   else if (route.view === 'player')  body = <PlayerView playerId={route.id} onBack={() => home()} />;
   else if (route.view === 'login')   body = <LoginView onDone={() => { window.history.replaceState(null, '', '#account'); setRoute({ view: 'account' }); }} />;
@@ -82,7 +91,7 @@ function App() {
 
   return (
     <div className="min-h-screen bg-slate-100">
-      <div className="bg-slate-900 text-white">
+      <div className="app-header bg-slate-900 text-white">
         <div className="max-w-3xl mx-auto px-4">
           <div className="flex items-center justify-between py-3">
             <button
@@ -108,7 +117,7 @@ function App() {
           {!route && (
             <div className="flex">
               {TABS.map(t => (
-                <button key={t.id} onClick={() => setTab(t.id)}
+                <button key={t.id} onClick={() => { if (tab === t.id) setFresh(n => n + 1); setTab(t.id); }}
                   className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
                     tab === t.id
                       ? 'border-white text-white'
@@ -122,7 +131,7 @@ function App() {
         </div>
       </div>
 
-      <div className="py-4">{body}</div>
+      <div className="app-body py-4">{body}</div>
     </div>
   );
 }

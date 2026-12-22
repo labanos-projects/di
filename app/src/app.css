@@ -1,0 +1,16 @@
+/* Only what the phone app needs on top of the website's styling.
+   --safe-area-inset-* are set by Capacitor on Android versions whose web view gets env() wrong. */
+:root {
+  --sat: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --sab: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+}
+html { -webkit-text-size-adjust: 100%; }
+body { overscroll-behavior-y: none; }
+
+/* The dark header stays put and fills the area behind the clock. */
+.app-header { position: sticky; top: 0; z-index: 20; padding-top: var(--sat); }
+.app-body { padding-bottom: calc(1rem + var(--sab)); }
+.app-body .sticky.bottom-2 { bottom: calc(.5rem + var(--sab)); }
+
+/* iOS zooms the page when a field with text under 16px gets focus. */
+input, select, textarea { font-size: 16px !important; }

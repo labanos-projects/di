@@ -1,0 +1,16 @@
+App/build
+App/Pods
+App/output
+App/App/public
+DerivedData
+xcuserdata
+
+# Cordova plugins for Capacitor
+capacitor-cordova-ios-plugins
+
+# Generated Config files
+App/App/capacitor.config.json
+App/App/config.xml
+
+# Recreated by `cap sync ios`. A dangling link in the repo would break the GitHub Pages build of di.labanos.dk.
+App/CapApp-SPM/symlinks

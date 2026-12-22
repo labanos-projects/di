@@ -1,0 +1,20 @@
+{
+  "appId": "dk.labanos.di",
+  "appName": "DI",
+  "webDir": "dist",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#F1F5F9",
+    "scheme": "App"
+  },
+  "android": {
+    "backgroundColor": "#F1F5F9"
+  },
+  "plugins": {
+    "CapacitorHttp": { "enabled": false },
+    "SystemBars": {
+      "style": "DARK",
+      "initialViewportFitValueHint": "cover"
+    }
+  }
+}

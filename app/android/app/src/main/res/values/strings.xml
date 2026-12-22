@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">DI</string>
+    <string name="title_activity_main">DI</string>
+    <string name="package_name">dk.labanos.di</string>
+    <string name="custom_url_scheme">dk.labanos.di</string>
+</resources>
