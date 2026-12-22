@@ -13,7 +13,8 @@ that talk to a shared MySQL database.
   goes in `app/src/native.js`; the root files must work both in the browser and bundled, so add new scripts to `index.html` as before (the
   app reads the list from there), use `SITE` for links that leave the app, and don't rely on page reloads. Players' installed apps are
   older than the site: keep the API backwards compatible. Workflows: `ios-testflight.yml`, `android-play.yml`.
-  `_config.yml` keeps `app/` out of the GitHub Pages site.
+  `.nojekyll` makes GitHub Pages serve the repo as plain files. Don't add a Jekyll `exclude: app`: it also hides `app.js` and
+  blanks the site (2026-12-22). After a merge that touches the site, open di.labanos.dk in a browser; a green deploy isn't proof.
 - **Default branch:** `main`.
 - **API on Google Cloud (since 2026-12-19):** one.com's bot wall blocks calls from other sites, so the live API is Cloud Run
   `di-prod` at `https://di-prod-nqmkadep6q-ew.a.run.app/di/` (frontend: `API` in constants.js, admin.html, shop-admin.html,
