@@ -47,7 +47,7 @@
 - [x] First TestFlight build (0.1.0, 2026-12-22), runs on Peter's iPhone
 - [x] Admin pages linked from My account, bundled in the apps (0.1.1)
 - [ ] First `.aab` uploaded by hand in Play Console (Google's rule for a new app)
-- [ ] Demo login for App Review (needed for outside testers in TestFlight)
+- [ ] Demo login for App Review: player "App Review", inactive and on no roster (keep it that way: it stays out of every public list)
 - [ ] First run on a real iPhone and a real Android phone
 - [ ] Time the tournament build: a TestFlight build stops working after 90 days
 - [ ] Invite links open the app (universal links / app links); today they open the website, then you log in to the app

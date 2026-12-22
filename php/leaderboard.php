@@ -39,11 +39,13 @@ if ($year) {
     ");
     $stmt->execute([$year]);
 } else {
-    // All-time: LEFT JOIN to include players with zero matches
+    // All-time: LEFT JOIN to include players with zero matches — except inactive ones, who never
+    // played and aren't about to (e.g. the test player used by App Review)
     $stmt = $pdo->query("
         SELECT $cols
         FROM players p
         LEFT JOIN match_results mr ON mr.player_id = p.id
+        WHERE p.active = 1 OR mr.id IS NOT NULL
         GROUP BY p.id
         ORDER BY total_points DESC, avg_points DESC, total_ups DESC
     ");
