@@ -1,0 +1,2 @@
+# GitHub Pages (di.labanos.dk). The phone apps' project files are not part of the website.
+exclude: [app, node_modules, vendor, Gemfile, Gemfile.lock]

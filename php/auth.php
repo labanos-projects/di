@@ -11,6 +11,10 @@
 //   GET  ?action=me                    -> the logged-in account + player
 //   POST {action:'logout'}             -> ends this session
 //   POST {action:'change_password', current_password, new_password}
+//   POST {action:'delete_account', password}
+//                                      -> removes email, password, sessions and shop orders that can still
+//                                         be changed; the player and the results stay (tournament history).
+//                                         The organiser can send a new invite link later.
 //
 // Admin only (account with is_admin = 1):
 //   GET  ?action=accounts              -> every player's account status + invite link token
@@ -232,6 +236,44 @@ if ($method === 'POST') {
         // Keep this session, end all others
         $pdo->prepare("DELETE FROM di_sessions WHERE account_id = ? AND token_hash <> ?")
             ->execute([$acc['id'], hash('sha256', bearer_token())]);
+        out(['ok' => true]);
+    }
+
+    // Required by Apple (5.1.1(v)) and Google Play. The row itself stays (one per player, recreated
+    // anyway by ensure_player_accounts), emptied of everything personal.
+    if ($action === 'delete_account') {
+        $acc = require_account($pdo);
+        if (!password_verify((string)($data['password'] ?? ''), (string)$acc['password_hash'])) out(['error' => 'Wrong password'], 400);
+
+        date_default_timezone_set('Europe/Copenhagen');   // shop deadlines are Danish time (see shop.php)
+        $pdo->beginTransaction();
+        try {
+            if ((int)$acc['is_admin']) {
+                $admins = $pdo->query("SELECT id FROM di_accounts WHERE is_admin = 1 AND password_hash IS NOT NULL FOR UPDATE")
+                              ->fetchAll(PDO::FETCH_COLUMN);
+                if (count($admins) < 2) {
+                    $pdo->rollBack();
+                    out(['error' => 'You are the only admin — make someone else admin first'], 409);
+                }
+            }
+            // Orders past the deadline are already placed with GolfExperten, so those stay.
+            $pdo->prepare("
+                DELETE o FROM shop_orders o
+                LEFT JOIN shop_config c ON c.year = o.year
+                WHERE o.player_id = ? AND (o.status = 'draft' OR c.deadline IS NULL OR c.deadline >= ?)
+            ")->execute([$acc['player_id'], date('Y-m-d H:i:s')]);
+            $pdo->prepare("DELETE FROM di_sessions WHERE account_id = ?")->execute([$acc['id']]);
+            $pdo->prepare("
+                UPDATE di_accounts
+                SET email = NULL, password_hash = NULL, invite_token = ?, is_admin = 0,
+                    activated_at = NULL, last_login_at = NULL, failed_logins = 0, locked_until = NULL
+                WHERE id = ?
+            ")->execute([bin2hex(random_bytes(32)), $acc['id']]);
+            $pdo->commit();
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            out(['error' => 'Could not delete the account'], 500);
+        }
         out(['ok' => true]);
     }
 

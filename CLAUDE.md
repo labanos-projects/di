@@ -8,6 +8,12 @@ that talk to a shared MySQL database.
 - **Frontend:** plain HTML/JS at the repo root. No build step. Entry pages: `index.html` (public site) and `admin.html` (admin console, large monolith).
 - **Backend:** PHP under `php/`. Each endpoint is a self-contained `*.php` file that `require_once`s `db_connect.php`, returns JSON, and sets permissive CORS.
 - **Database:** Cloud SQL MySQL 8.4, database `di_prod` (own database since 2026-12-19; the old one.com schema shared with investtracker/fitness_buddy is frozen). See "Database" below.
+- **Phone apps (2026-12-22):** `app/` wraps the website's own root files with Capacitor 9 (iOS + Android, app id `dk.labanos.di`), like
+  Cellar. See `app/README.md`. Vite/npm exist **only** in `app/`; the website keeps loading its files directly. Rules: phone-only code
+  goes in `app/src/native.js`; the root files must work both in the browser and bundled, so add new scripts to `index.html` as before (the
+  app reads the list from there), use `SITE` for links that leave the app, and don't rely on page reloads. Players' installed apps are
+  older than the site: keep the API backwards compatible. Workflows: `ios-testflight.yml`, `android-play.yml`.
+  `_config.yml` keeps `app/` out of the GitHub Pages site.
 - **Default branch:** `main`.
 - **API on Google Cloud (since 2026-12-19):** one.com's bot wall blocks calls from other sites, so the live API is Cloud Run
   `di-prod` at `https://di-prod-nqmkadep6q-ew.a.run.app/di/` (frontend: `API` in constants.js, admin.html, shop-admin.html,
@@ -25,6 +31,7 @@ that talk to a shared MySQL database.
 - `shop.js` — player shop (`ShopPanel`), shown only on your own profile page when logged in
 - `app.js`, `components.js`, `constants.js` — shared UI/state
 - `leaderboard.js`, `player.js`, `history.js`, `thisyear.js` — page modules
+- `privacy.html`, `delete-account.html` — required by the app stores; keep them true when data handling changes (bundled in the apps too)
 - `auth.js` — player login, invite activation (`#invite/<token>`), My account (`#account`)
 - `php/db_connect.php` — shared PDO connection (template; the live copy with real credentials is hand-managed on the server)
 - `php/auth_lib.php` — shared login checks: `require_di_admin($pdo)` / `require_di_account($pdo)`
@@ -51,7 +58,7 @@ Schema lives in `php/db_migrate.php` (idempotent — re-runs are safe).
 - PHP endpoints use **PDO** with `utf8mb4`, exception mode, fetch-assoc.
 - All responses are **JSON**; CORS is wide open (`Access-Control-Allow-Origin: *`).
 - Auth: logins go through `php/auth.php`; the session is a bearer token in `Authorization`, checked against `di_sessions`. **Every write route must check the session** via `php/auth_lib.php`: `require_di_admin($pdo)` for admin writes (admin.php, players.php, matches.php, shop.php admin actions), `require_di_account($pdo)` where a player writes their own data (shop.php `save_order`). Public GETs stay open; anything personal (shop orders) requires a session. Endpoints that take the header must list `Authorization` in `Access-Control-Allow-Headers`. Frontend: `admin.html` and `accounts.html` log in with a DI account with `is_admin = 1` and share the session in `localStorage['di_session']` with the public site. The shared `users.api_token` is investtracker/fitness_buddy's, not DI's.
-- Frontend is vanilla JS — no framework, no bundler. Keep it that way unless we explicitly agree to introduce one.
+- Frontend is vanilla JS — no framework, no bundler (except inside `app/`). Keep it that way unless we explicitly agree to introduce one.
 - Don't touch `migrate/` files casually; they were one-off importers.
 
 ## Database — how I (Claude) work with it

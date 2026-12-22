@@ -60,7 +60,8 @@ function ShareButton({ playerId, playerName }) {
   const [state, setState] = React.useState('idle');
 
   function share() {
-    const url = `${window.location.origin}${window.location.pathname}#player/${playerId}`;
+    const base = IN_APP ? SITE : `${window.location.origin}${window.location.pathname}`;
+    const url  = `${base}#player/${playerId}`;
     if (navigator.share) {
       navigator.share({ title: `${playerName} — Damsgaard Invitational`, url }).catch(() => {});
     } else if (navigator.clipboard) {

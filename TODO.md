@@ -39,6 +39,19 @@
 - [ ] The DB_* GitHub secrets are now unused (db_connect.php is hand-managed) — delete them or verify them if CI should ever manage db_connect.php
 - [ ] Remove the dead copy in the SFTP user's home (`users/cib30a83y_ssh/di`, incl. a stray `account.php` from debugging)
 
+## Phone apps (iOS + Android, `app/`)
+- [x] Capacitor projects, icons, native login storage, share sheet, back button, refresh on resume
+- [x] Delete account in the app + `delete-account.html`, privacy policy
+- [x] Workflows for TestFlight and Google Play, build check on pull requests
+- [ ] App Store Connect: register `dk.labanos.di`, create the app; Play Console: create the app
+- [ ] First TestFlight build; first `.aab` uploaded by hand in Play Console (Google's rule for a new app)
+- [ ] Demo login for App Review (needed for outside testers in TestFlight)
+- [ ] First run on a real iPhone and a real Android phone
+- [ ] Time the tournament build: a TestFlight build stops working after 90 days
+- [ ] Invite links open the app (universal links / app links); today they open the website, then you log in to the app
+- [ ] Maybe: notifications for new results
+- [ ] Leaderboard: columns after Pts are cut off on a phone until you scroll sideways
+
 ## Phase 4 — Polish
 - [ ] Mobile responsive
 - [ ] Team colour theming (red/blue)

@@ -1,5 +1,10 @@
 // ─── Constants ───────────────────────────────────────────────────────────────
 const API       = 'https://di-prod-nqmkadep6q-ew.a.run.app/di';
+// Where the website lives. Links that leave the phone app (shared profiles) must point here,
+// not at the app's own address inside the phone.
+const SITE      = 'https://di.labanos.dk/';
+// Set only inside the iOS/Android app (app/src/native.js): { platform, version }.
+const IN_APP    = !!window.DI_APP;
 // The tournament year shown in the first tab (rounds, standings). Set explicitly
 // rather than from the calendar, so the site can switch to next year's event as
 // soon as its roster is ready. Bump this when the next tournament is set up.
