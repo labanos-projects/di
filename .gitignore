@@ -5,3 +5,7 @@ __pycache__/
 *.pyc
 migrate/*.xlsx
 dist/
+# made by app/vite.config.js from the website's pages
+/app/admin.html
+/app/accounts.html
+/app/shop-admin.html

@@ -241,6 +241,26 @@ function AccountView({ session, onOpenProfile, onLoggedOut }) {
         </div>
       </div>
 
+      {a.is_admin && (
+        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+          <h3 className="text-sm font-bold text-slate-700 px-6 pt-5 pb-2">Admin</h3>
+          {[
+            ['admin.html',      'Matches & roster', 'Results, pairings, players'],
+            ['accounts.html',   'Player logins',    'Invite links, forgotten passwords'],
+            ['shop-admin.html', 'Team shop',        'Products, deadline, orders'],
+          ].map(([href, title, note]) => (
+            <a key={href} href={href}
+              className="flex items-center justify-between px-6 py-3 border-t border-slate-100 hover:bg-slate-50">
+              <span>
+                <span className="block text-sm font-semibold text-slate-800">{title}</span>
+                <span className="block text-xs text-slate-500">{note}</span>
+              </span>
+              <span className="text-slate-400">›</span>
+            </a>
+          ))}
+        </div>
+      )}
+
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
         <h3 className="text-sm font-bold text-slate-700 mb-3">Change password</h3>
         <form onSubmit={changePassword}>

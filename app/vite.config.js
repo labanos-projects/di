@@ -3,7 +3,7 @@
 // files, in the same order (read from index.html, so a new script is picked up by itself), become one
 // module with React bundled, and Tailwind is compiled instead of loaded from a CDN.
 import { defineConfig } from 'vite';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import tailwindcss from 'tailwindcss';
 import autoprefixer from 'autoprefixer';
@@ -19,6 +19,24 @@ const ASSETS = {
 };
 const SITE_JS  = 'virtual:di-site.jsx';
 const SITE_CSS = 'virtual:di-site.css';
+
+// The admin pages are standalone pages on the website. Each gets a generated copy here (not committed) with
+// the CDN stylesheet swapped for the bundled one and the phone glue added; everything else is untouched.
+const ADMIN = ['admin', 'accounts', 'shop-admin'];
+function copyAdminPages() {
+  for (const name of ADMIN) {
+    let html = readFileSync(site(`${name}.html`), 'utf8');
+    const swap = (from, to) => {
+      if (html.split(from).length !== 2) throw new Error(`${name}.html: expected exactly one ${from}`);
+      html = html.replace(from, to);
+    };
+    swap('<script src="https://cdn.tailwindcss.com"></script>', '<link rel="stylesheet" href="./src/admin.css">\n  <script type="module" src="./src/admin.js"></script>');
+    swap('content="width=device-width, initial-scale=1.0"', 'content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"');
+    if (/(src|href)="https?:/.test(html)) throw new Error(`${name}.html loads something from another site; bundle it for the app`);
+    writeFileSync(new URL(`./${name}.html`, import.meta.url), html);
+  }
+}
+copyAdminPages();
 
 function diSite() {
   return {
@@ -59,6 +77,7 @@ export default defineConfig({
   plugins: [diSite()],
   define: { __APP_VERSION__: JSON.stringify(version) },
   oxc: { jsx: { runtime: 'classic' } },
-  css: { postcss: { plugins: [tailwindcss({ content: [site('*.js')] }), autoprefixer()] } },
-  build: { outDir: 'dist', emptyOutDir: true, target: 'es2022' },
+  css: { postcss: { plugins: [tailwindcss({ content: [site('*.js'), ...ADMIN.map((n) => site(`${n}.html`))] }), autoprefixer()] } },
+  build: { outDir: 'dist', emptyOutDir: true, target: 'es2022',
+    rolldownOptions: { input: ['index', ...ADMIN].map((n) => fileURLToPath(new URL(`./${n}.html`, import.meta.url))) } },
 });

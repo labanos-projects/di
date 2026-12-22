@@ -13,7 +13,7 @@ App id `dk.labanos.di` (both stores), name on the phone **DI**, portrait, iPhone
 | How the site knows | `window.DI_APP` → `IN_APP` in `constants.js`; events `di-session` (site → app) and `di-refresh` (app → site) |
 | API | absolute URL in `constants.js`, bearer token, CORS open |
 | Icons and splash | `icons/golfer.svg` (traced from the logo) → `python3 icons/make.py` |
-| Admin pages | not in the app; use the website |
+| Admin pages | bundled too (My account → Admin); `vite.config.js` makes copies of the three pages. CSV downloads only on the website |
 
 ## Run it on a Mac
 

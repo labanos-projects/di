@@ -31,12 +31,16 @@
   <!-- Admin App -->
   <div id="admin-app" class="hidden">
     <header class="bg-white shadow-sm sticky top-0 z-10">
-      <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between">
-        <div class="flex items-center gap-2">
+      <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <span class="text-2xl">⛳</span>
           <h1 class="text-xl font-bold">DI Admin</h1>
           <span id="admin-whoami" class="text-xs text-gray-400 ml-2"></span>
-          <a href="accounts.html" class="text-xs text-blue-600 hover:underline ml-2">Accounts</a>
+          <nav class="flex gap-3 ml-1 text-sm">
+            <a href="index.html#account" class="text-gray-500 hover:text-gray-800">← DI</a>
+            <a href="accounts.html" class="text-gray-500 hover:text-gray-800">Accounts</a>
+            <a href="shop-admin.html" class="text-gray-500 hover:text-gray-800">Shop</a>
+          </nav>
           <button onclick="adminLogout()" class="text-xs text-gray-500 hover:text-gray-700 underline ml-2">Log out</button>
         </div>
         <div class="flex gap-1">
@@ -430,6 +434,7 @@
     }
     function setSession(s) {
       try { s ? localStorage.setItem(SESSION_KEY, JSON.stringify(s)) : localStorage.removeItem(SESSION_KEY); } catch (e) {}
+      window.dispatchEvent(new Event('di-session'));   // the phone app keeps its own copy of the login
     }
     // Headers for POSTs to the API: JSON + the admin's session token.
     function authHeaders() {

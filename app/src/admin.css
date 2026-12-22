@@ -1,0 +1,10 @@
+@import './styles.css';
+
+/* Phone-only additions to the admin pages. The strip keeps the white clock readable above the light header. */
+:root { --sat: var(--safe-area-inset-top, env(safe-area-inset-top, 0px)); --sab: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)); }
+html { -webkit-text-size-adjust: 100%; }
+body { padding: var(--sat) 0 var(--sab); overscroll-behavior-y: none; }
+body::before { content: ''; position: fixed; inset: 0 0 auto; height: var(--sat); background: #0f172a; z-index: 60; }
+header.sticky { top: var(--sat); }
+input:not([type=checkbox]):not([type=radio]), select, textarea { font-size: 16px !important; }
+.web-only { display: none; }   /* CSV downloads: a web view can't save files */
