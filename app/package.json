@@ -1,7 +1,7 @@
 {
   "name": "di-app",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Damsgaard Invitational iOS and Android apps: bundles the website's own files (repo root) and wraps them with Capacitor",
   "scripts": {
